@@ -1,0 +1,33 @@
+{
+  "name": "milestone-veil",
+  "version": "0.2.0",
+  "description": "Confidential grant vault for builders. Public progress, private pay. Zama FHE on BNB Smart Chain testnet.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "test": "node test/veil-model.test.js",
+    "demo": "python3 -m http.server 4173 --directory frontend",
+    "deploy:bsc-testnet": "node scripts/deploy.js"
+  },
+  "keywords": [
+    "zama",
+    "fhe",
+    "bnb-chain",
+    "confidential-finance",
+    "grants",
+    "erc-7984"
+  ],
+  "author": "lyantran",
+  "license": "MIT",
+  "devDependencies": {
+    "@fhevm/solidity": "^0.14.9",
+    "solc": "^0.8.28"
+  },
+  "dependencies": {
+    "ethers": "^6.18.0"
+  }
+}
