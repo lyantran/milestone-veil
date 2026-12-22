@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milestone Veil · Public progress. Private pay.</title>
+<meta name="description" content="Confidential grant vault for builders. Public progress, private pay. Zama FHE on BNB Smart Chain testnet.">
+<style>
+:root{--bg:#080b14;--panel:#10172a;--panel2:#151f3a;--line:#26335c;--ink:#f2f4ff;--mut:#9aa7cc;--gold:#f0b90b;--teal:#2ee6a8;--vio:#9a86ff;--red:#ff7189;--radius:20px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1100px 520px at 85% -10%,#312763 0,transparent 60%),radial-gradient(900px 520px at 0 0,#0f3a2e 0,transparent 55%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:.16em;font-size:18px}.logo b{color:var(--gold)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--mut);font-size:13px;background:rgba(16,23,42,.7)}
+.pill i{color:var(--teal);font-style:normal}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:26px;align-items:end;margin-top:40px}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(40px,6.4vw,72px);line-height:1.01;margin:0 0 14px}
+.veil{background:linear-gradient(92deg,var(--gold),var(--vio),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:18px;max-width:700px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+.roles{display:flex;gap:10px;margin:32px 0 8px;flex-wrap:wrap}
+.roles button{background:var(--panel);color:var(--mut);border:1px solid var(--line);padding:11px 18px;border-radius:12px;cursor:pointer;font-weight:800;font-size:15px;transition:.15s}
+.roles button:hover{border-color:var(--gold);color:var(--ink)}
+.roles button.on{background:var(--gold);color:#171200;border-color:var(--gold)}
+.roleHint{color:var(--mut);margin:6px 0 18px;min-height:25px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card h2{margin:0 0 4px;font-size:20px}.hint{color:var(--mut);font-size:14px;margin:0 0 14px}
+.ms{display:flex;justify-content:space-between;gap:14px;padding:15px 0;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.ms b{display:block}.ms small{color:var(--mut)}
+.amt{font-family:ui-monospace,Menlo,monospace;font-weight:800;white-space:nowrap}
+.sealed{color:var(--vio);letter-spacing:.06em}.open{color:var(--teal)}
+.tag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.tag.ok{color:var(--teal)}.tag.wait{color:var(--gold)}.tag.no{color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:var(--gold);color:#171200;font-weight:900;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;font-size:15px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row span{color:var(--mut)}
+.proof{font-size:clamp(26px,3.4vw,40px);font-weight:900;color:var(--teal);line-height:1.15}
+.bar{height:12px;border-radius:999px;background:#0a0f20;border:1px solid var(--line);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--vio),var(--teal));transition:width .5s ease}
+.note{margin-top:18px;color:var(--mut);font-size:14px;border:1px dashed var(--line);border-radius:14px;padding:14px 16px;background:rgba(16,23,42,.55)}
+code{color:var(--gold);font-family:ui-monospace,Menlo,monospace}
+form.add{display:grid;grid-template-columns:1fr 150px auto;gap:10px;margin-top:16px}
+@media(max-width:640px){form.add{grid-template-columns:1fr}}
+input{background:#0a0f20;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;font-size:15px;width:100%}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{padding:9px 0;border-top:1px solid var(--line);color:var(--mut)}
+.log li:first-child{border-top:0}.log b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);border-top:0}
+.yes{color:var(--teal);font-weight:800}.nope{color:var(--red);font-weight:800}
+section.block{margin-top:18px}
+footer{color:var(--mut);margin-top:36px;font-size:14px}
+.flash{animation:flash 1s ease}
+@keyframes flash{0%{background:rgba(240,185,11,.22)}100%{background:transparent}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">MILESTONE<b>VEIL</b></div>
+  <div class="pill"><i>●</i> BNB Smart Chain testnet · chain 97 · Zama Protocol FHE</div>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Public progress.<br><span class="veil">Private pay.</span></h1>
+    <p class="sub">A confidential grant vault for builders. Everyone can verify milestones ship. Nobody can see the budget, the split, or what a builder earns. Every amount is an FHE ciphertext computed onchain and never decrypted by the contract.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="statDone">2 of 4</b><span>milestones approved in public</span></div>
+    <div class="stat"><b>0</b><span>amounts visible onchain</span></div>
+    <div class="stat"><b>1 bit</b><span>solvency proof revealed</span></div>
+  </div>
+</div>
+
+<div class="roles" id="roles" role="tablist" aria-label="Role views">
+  <button data-role="public" class="on">Public</button>
+  <button data-role="builder">Builder</button>
+  <button data-role="funder">Funder</button>
+  <button data-role="reviewer">Reviewer</button>
+  <button data-role="auditor">Auditor</button>
+</div>
+<p class="roleHint" id="roleHint"></p>
+
+<div class="grid">
+  <section class="card">
+    <h2>Grant · Confidential infra sprint</h2>
+    <p class="hint">Try it. Approve or reject as the reviewer, appeal once as the builder, then switch roles and watch what each role can decrypt.</p>
+    <div id="milestones"></div>
+    <form class="add" id="addForm">
+      <input id="newTitle" placeholder="New milestone title" maxlength="60" required>
+      <input id="newAmount" type="number" min="1" step="1" placeholder="Sealed amount" required>
+      <button class="btn" type="submit">Seal milestone</button>
+    </form>
+    <div class="actions">
+      <button class="btn ghost small" id="decryptBtn">Decrypt what my role may see</button>
+      <button class="btn ghost small" id="cancelBtn">Cancel grant and refund sealed remainder</button>
+      <button class="btn ghost small" id="resetBtn">Reset demo</button>
+    </div>
+  </section>
+
+  <aside class="card">
+    <h2>Solvency proof</h2>
+    <p class="hint">One public boolean through KMS public decryption. The numbers behind it stay sealed.</p>
+    <div class="proof" id="solvency">allocated ≤ budget ✓</div>
+    <div class="bar" aria-hidden="true"><i id="utilBar" style="width:55%"></i></div>
+    <div class="row"><span>Utilization band proof</span><b id="utilText">at least 50 percent reached ✓</b></div>
+    <div class="row"><span>Budget</span><b class="amt sealed" id="budgetCell">▓▓▓▓▓▓ sealed</b></div>
+    <div class="row"><span>Remaining</span><b class="amt sealed" id="remainingCell">▓▓▓▓▓▓ sealed</b></div>
+    <div class="row"><span>Over budget approval</span><b>encrypted zero, no revert</b></div>
+    <div class="row"><span>Token</span><b>ERC 7984 cUSDC mock</b></div>
+    <div class="note">Branchless gate: <code>payout = select(amount ≤ remaining, amount, 0)</code>. An unaffordable approval looks identical onchain to an affordable one, so the chain never becomes a budget oracle.</div>
+  </aside>
+</div>
+
+<section class="card block">
+  <h2>Who can decrypt what</h2>
+  <p class="hint">The ACL matrix is the product. Reviewers judge work, not price. Auditors get the budget only.</p>
+  <table>
+    <tr><th>Sealed handle</th><th>Funder</th><th>Builder</th><th>Reviewer</th><th>Auditor</th><th>Public</th></tr>
+    <tr><td>Budget</td><td class="yes">decrypt</td><td class="nope">no</td><td class="nope">no</td><td class="yes">if granted</td><td class="nope">no</td></tr>
+    <tr><td>Milestone amount</td><td class="nope">no</td><td class="yes">decrypt</td><td class="nope">no</td><td class="nope">no</td><td class="nope">no</td></tr>
+    <tr><td>Payout</td><td class="nope">no</td><td class="yes">decrypt</td><td class="nope">no</td><td class="nope">no</td><td class="nope">no</td></tr>
+    <tr><td>Remaining and allocated</td><td class="nope">no</td><td class="nope">no</td><td class="nope">no</td><td class="nope">no</td><td class="nope">no</td></tr>
+    <tr><td>Solvency and utilization booleans</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">after KMS proof</td></tr>
+  </table>
+</section>
+
+<section class="card block">
+  <h2>Public timeline</h2>
+  <p class="hint">Exactly what an explorer would show. Titles, decisions, timestamps. Never an amount.</p>
+  <ul class="log" id="log"></ul>
+</section>
+
+<div class="note"><b>Demo honesty:</b> this page is a local interactive simulator of the contract semantics and role views. The Solidity contract in <code>contracts/MilestoneVeil.sol</code> is real Zama FHE with <code>ZamaBscConfig</code>, compiled against <code>@fhevm/solidity@0.14.9</code> for BSC testnet. Live deployment needs the builder wallet signature, which is intentionally not automated. Testnet only, mock tokens, no real funds.</div>
+
+<footer>Milestone Veil · BNB Chain Privacy Hackathon · Zama track, Confidential Onchain Finance</footer>
+</div>
+
+<script>
+const BUDGET = 10000;
+const seed = () => ([
+  {title:"M1 · FHE vault core", evidence:"evidence 0x8f3a…c21e", status:"Approved", amount:2500, payout:2500, appealed:false},
+  {title:"M2 · Reviewer flow and ACL matrix", evidence:"evidence 0x41bd…9a07", status:"Approved", amount:3000, payout:3000, appealed:false},
+  {title:"M3 · Solvency proof and demo", evidence:"evidence pending", status:"Pending", amount:2500, payout:null, appealed:false},
+  {title:"M4 · Stretch auditor grants", evidence:"evidence pending", status:"Pending", amount:2000, payout:null, appealed:false},
+]);
+let milestones, remaining, allocated, cancelled, role = "public", decrypted = false, logItems;
+const hints = {
+  public:"What the whole internet sees: titles, evidence hashes, decisions, one solvency boolean. No amounts, ever.",
+  builder:"The builder decrypts only their own milestone amounts and payouts with an EIP 712 permit checked by the KMS ACL.",
+  funder:"The funder decrypts the budget they sealed. Milestone amounts stay builder only, even from the funder.",
+  reviewer:"The reviewer approves or rejects work without ever receiving decrypt rights to any amount.",
+  auditor:"Selective disclosure: the auditor is granted the budget handle only. Milestone amounts remain sealed.",
+};
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US") + " cUSDC";
+function reset(){
+  milestones = seed(); allocated = 5500; remaining = BUDGET - allocated; cancelled = false; decrypted = false;
+  logItems = [
+    "<b>Grant created</b> · Confidential infra sprint · budget sealed",
+    "<b>M1 approved</b> · payout sealed · solvency still provable",
+    "<b>M2 approved</b> · payout sealed · reviewer saw no price",
+  ];
+  render();
+}
+function canSeeAmounts(){ return decrypted && role === "builder"; }
+function canSeeBudget(){ return decrypted && (role === "funder" || role === "auditor"); }
+function tagClass(s){ return s === "Approved" ? "ok" : s === "Rejected" ? "no" : "wait"; }
+function render(flashIndex = -1){
+  $("roleHint").textContent = hints[role];
+  document.querySelectorAll("#roles button").forEach(b => b.classList.toggle("on", b.dataset.role === role));
+  const done = milestones.filter(m => m.status === "Approved").length;
+  $("statDone").textContent = done + " of " + milestones.length;
+  $("milestones").innerHTML = milestones.map((m, i) => {
+    const show = canSeeAmounts();
+    const amountText = show ? fmt(m.amount) + (m.payout !== null ? " · paid " + fmt(m.payout) : "") : "▓▓▓▓▓▓ sealed";
+    let actions = "";
+    if (!cancelled && m.status === "Pending") actions = `<div class="actions"><button class="btn small" data-act="approve" data-i="${i}">Approve as reviewer</button><button class="btn ghost small" data-act="reject" data-i="${i}">Reject</button></div>`;
+    if (!cancelled && m.status === "Rejected" && !m.appealed) actions = `<div class="actions"><button class="btn small" data-act="appeal" data-i="${i}">Appeal once with fresh evidence</button></div>`;
+    return `<div class="ms ${i === flashIndex ? "flash" : ""}">
+      <div><b>${m.title}</b><small>${m.evidence}${m.appealed ? " · appealed once" : ""}</small>${actions}</div>
+      <div style="text-align:right"><div class="amt ${show ? "open" : "sealed"}">${amountText}</div><span class="tag ${tagClass(m.status)}">${m.status}</span></div>
+    </div>`;
+  }).join("");
+  const pct = Math.round(allocated / BUDGET * 100);
+  $("utilBar").style.width = pct + "%";
+  $("utilText").textContent = allocated * 2 >= BUDGET ? "at least 50 percent reached ✓" : "below 50 percent band";
+  $("solvency").textContent = allocated <= BUDGET ? "allocated ≤ budget ✓" : "allocated ≤ budget ✗";
+  $("budgetCell").textContent = canSeeBudget() ? fmt(BUDGET) : "▓▓▓▓▓▓ sealed";
+  $("budgetCell").className = "amt " + (canSeeBudget() ? "open" : "sealed");
+  $("remainingCell").textContent = "▓▓▓▓▓▓ sealed";
+  $("decryptBtn").textContent = decrypted ? "Seal my view again" : "Decrypt what my role may see";
+  $("cancelBtn").disabled = cancelled;
+  $("cancelBtn").textContent = cancelled ? "Grant cancelled · sealed refund sent" : "Cancel grant and refund sealed remainder";
+  $("log").innerHTML = logItems.map(x => `<li>${x}</li>`).join("");
+}
+$("roles").addEventListener("click", e => {
+  if (e.target.tagName !== "BUTTON") return;
+  role = e.target.dataset.role; decrypted = false; render();
+});
+$("decryptBtn").addEventListener("click", () => { decrypted = !decrypted; render(); });
+$("resetBtn").addEventListener("click", reset);
+$("cancelBtn").addEventListener("click", () => {
+  if (cancelled) return;
+  cancelled = true;
+  logItems.unshift("<b>Grant cancelled</b> · sealed remainder refunded to funder · amount never revealed");
+  remaining = 0; render();
+});
+$("milestones").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const i = Number(btn.dataset.i), m = milestones[i];
+  if (btn.dataset.act === "approve") {
+    const payout = m.amount <= remaining ? m.amount : 0;
+    remaining -= payout; allocated += payout; m.payout = payout; m.status = "Approved";
+    logItems.unshift(`<b>${m.title.split("·")[0].trim()} approved</b> · payout sealed · ${payout === 0 ? "branchless gate settled encrypted zero" : "solvency still provable"}`);
+  }
+  if (btn.dataset.act === "reject") {
+    m.status = "Rejected";
+    logItems.unshift(`<b>${m.title.split("·")[0].trim()} rejected</b> · builder may appeal once · amount unchanged and sealed`);
+  }
+  if (btn.dataset.act === "appeal") {
+    m.status = "Pending"; m.appealed = true; m.evidence = "fresh evidence 0x" + Math.random().toString(16).slice(2, 6) + "…" + Math.random().toString(16).slice(2, 6);
+    logItems.unshift(`<b>${m.title.split("·")[0].trim()} appealed</b> · back to pending · sealed amount untouched`);
+  }
+  render(i);
+});
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = $("newTitle").value.trim(), amount = Number($("newAmount").value);
+  if (!title || !(amount > 0)) return;
+  milestones.push({title:"M" + (milestones.length + 1) + " · " + title, evidence:"evidence pending", status:"Pending", amount, payout:null, appealed:false});
+  logItems.unshift("<b>Milestone sealed</b> · " + title + " · amount encrypted for builder only");
+  e.target.reset(); render(milestones.length - 1);
+});
+reset();
+</script>
+</body>
+</html>
