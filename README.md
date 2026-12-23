@@ -36,12 +36,23 @@ Milestone Veil splits the difference with fully homomorphic encryption:
    the budget handle only. Milestone amounts stay builder-only even then.
 4. **Public solvency proof.** Anyone can request proof that
    `allocated <= budget`. Only that boolean becomes publicly decryptable
-   via the Zama KMS; it is finalized onchain with `FHE.checkSignatures`.
+   via the Zama KMS; it is finalized onchain with `FHE.checkSignatures`,
+   bound to the exact handle requested for that grant so proofs cannot be
+   replayed or transplanted between grants.
+5. **Escrow-backed solvency.** The budget is not a declared number:
+   `createGrant` pulls the encrypted budget from the funder via ERC-7984
+   `confidentialTransferFrom` and records the amount that actually arrived.
+   An unfunded grant can never pay out of another grant's escrow, and
+   approvals book the token's returned `transferred` amount, so a silent
+   token-layer shortfall never inflates `allocated`.
 
 ## How it works
 
 ```text
-Funder    shield cUSDC mock -> vault, createGrant(encBudget)
+Funder    token.setOperator(vault, shortExpiry), createGrant(encBudget)
+            vault pulls escrow via confidentialTransferFrom and records
+            the amount that actually arrived as the budget; funder then
+            revokes the operator and decrypts the budget to confirm it
 Funder    addMilestone(title, evidenceHash, encAmount)   builder-only ACL
 Reviewer  approveMilestone(id)
             sufficient = FHE.le(amount, remaining)       encrypted check
@@ -50,6 +61,7 @@ Reviewer  approveMilestone(id)
             token.confidentialTransfer(builder, payout)  ERC-7984
 Builder   decrypt own amount and payout (EIP-712 permit, KMS ACL)
 Anyone    requestSolvencyProof -> publicDecrypt boolean -> finalize
+Funder    requestUtilizationProof(25/50/75/100 percent band only)
 ```
 
 Events carry no amounts and no amount handles. Public views return
@@ -63,6 +75,7 @@ progress only. Handle views exist solely for ACL-authorized decryption.
 | Milestone amount | no | decrypt | no | no | no |
 | Payout | no | decrypt | no | no | no |
 | Remaining / allocated | no | no | no | no | no |
+| Cancel refund actually transferred | decrypt | no | no | no | no |
 | Solvency boolean | yes | yes | yes | yes | yes, after KMS proof |
 
 ## BSC testnet configuration (chain 97)
@@ -104,7 +117,7 @@ flowchart LR
 | Confidentiality is essential | Grant pay is income. Removing encryption destroys the product promise. |
 | Real FHE computation | Encrypted comparison, selection, addition, subtraction, and multiplication run onchain. |
 | Clear disclosure design | Five roles, one ACL matrix, selective auditor grant, boolean only public proofs. |
-| Working product shape | Contract, role simulator, deploy script, tests, CI, pitch, and demo script. |
+| Working product shape | Real Rabby app, deploy from browser, escrow accounting, tests, CI, pitch, and demo script. |
 | Distinctive mechanism | Branchless solvency gate removes the affordability oracle that naive designs leak. |
 
 ## Comparison
@@ -121,7 +134,13 @@ flowchart LR
 Rejected milestones can be appealed once with fresh evidence while the sealed
 amount stays fixed. Funders can rotate reviewers without granting decrypt
 rights, cancel a grant for a sealed refund, and publish a utilization band
-proof that reveals progress share without revealing amounts.
+proof that reveals progress share without revealing amounts. Funder, builder
+and reviewer must be distinct addresses and an auditor must differ from all
+three, so one wallet holding two roles cannot merge their ACL visibility or
+approve its own payout. Utilization bands are coarse (25/50/75/100 percent)
+and funder-requested only, so nobody can binary-search the exact utilization
+ratio. Proof booleans are invalidated whenever an approval or cancellation
+moves funds, so the public never reads a stale snapshot as current.
 
 ## Pitch and demo
 
@@ -134,8 +153,9 @@ Security limits are documented honestly in [SECURITY.md](SECURITY.md).
 ```bash
 npm install
 npm run compile   # solc viaIR compile against @fhevm/solidity, writes artifacts/
-npm test          # logic model tests: solvency gate, ACL matrix, public split
-npm run demo      # serve the role-view demo at http://localhost:4173
+npm test          # 23 model tests: escrow, solvency gate, ACL, proof binding
+npm run build:frontend
+npm run demo      # serve the real app at http://localhost:4173
 ```
 
 Deploy to BSC testnet (needs a funded testnet wallet; signing is manual):
@@ -150,25 +170,34 @@ npm run deploy:bsc-testnet
 - **Real:** `contracts/MilestoneVeil.sol` is genuine Zama FHE Solidity
   (`ZamaBscConfig`, `FHE.fromExternal` input proofs, `FHE.le/select/sub/add`,
   ACL grants, KMS `checkSignatures`). It compiles cleanly with solc 0.8.28
-  viaIR against `@fhevm/solidity@0.14.9`: 9,714 bytes bytecode, 51 ABI entries.
-- **Mock:** `frontend/index.html` is an interactive local simulator of the
-  five role views (public, builder, funder, reviewer, auditor) with live
-  approve, reject, appeal, seal, cancel, and decrypt interactions that mirror
-  contract semantics. `test/veil-model.test.js` pins those semantics in a JS
-  model with 12 tests including a 200 round invariant fuzz, because FHE
-  execution needs the Zama coprocessor or the fhEVM Hardhat mock.
-- **Blocked on wallet signature:** live BSC testnet deployment and the
-  end-to-end encrypted-input flow need the builder to sign with a funded
-  testnet wallet. That step is intentionally not automated. The deploy
-  script is ready and stops before sending without credentials.
-- **Not done yet:** HackQuest submission, 3-minute video, X thread.
-  X posting requires explicit approval of the exact text.
+  viaIR against `@fhevm/solidity@0.14.9`: 12,012 bytes bytecode, 66 ABI entries.
+- **Real app:** `frontend/` is a static browser app using Rabby through
+  EIP-6963, ethers v6 and `@zama-fhe/sdk@3.10.0` with the `bscTestnet`
+  preset. It deploys or loads a vault, verifies the official cUSDC mock,
+  mints and shields test tokens, encrypts budgets and milestone amounts,
+  escrows real confidential tokens, and drives approve, reject, appeal,
+  auditor grant, reviewer rotation, cancel refund, role decryption and
+  KMS solvency and utilization proofs. Every transaction links to BscScan
+  testnet. There is no simulator role switcher: the five roles come from
+  the connected address and grant state.
+- **Tests:** 23 contract model tests including a 200 round pooled escrow
+  invariant fuzz, plus 5 frontend tests for roles, amount parsing,
+  evidence hashes, Rabby selection and ABI coverage.
+- **Waiting for wallet signature:** the upgraded contract has not yet
+  been deployed from this workspace. The app is prepared to deploy it on
+  BSC testnet and stop at the Rabby popup. Estimated deploy gas was
+  2,090,907 at the checked gas price, about 0.000209 tBNB. A complete
+  grant then needs three distinct wallets for funder, builder and
+  reviewer, plus an optional fourth auditor wallet.
+- **Submission update pending:** do not replace the existing HackQuest
+  submission until the deployed contract address, demo transactions and
+  new video are verified and approved.
 
 ## Repository layout
 
 ```text
 contracts/MilestoneVeil.sol   FHE grant vault (BSC testnet)
-frontend/index.html           interactive role simulator, five views
+frontend/                     real Rabby and Zama SDK browser app
 docs/PITCH.md                 submission pitch
 docs/DEMO_SCRIPT.md           three minute video script
 SECURITY.md                   privacy invariants and known limits
