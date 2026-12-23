@@ -224,3 +224,23 @@ MIT
 Demo flow: connect Rabby on BSC testnet (the app adds chain 97 via `wallet_addEthereumChain` before switching if needed), load or deploy the vault, mint USDCMock, shield into cUSDC, authorize the vault as operator for a short window, create a sealed grant, add sealed milestones, then reviewer approval pays the builder with amounts sealed end to end.
 
 Submission status: demo and deployment are live; external submission/posting is prepared but not sent pending owner approval.
+
+### Completed end-to-end demo flow (2026-12-24, BSC testnet)
+
+Roles: funder `0xd5611Ff465920ef02A085ab4A0c05015F0563A46`, builder `0xEF25f115F8A476239C31BD69b47FcB24467A1fE0`, reviewer `0x742E8aeEE0A69539DcbAB112A3F44Af0b635A5de`.
+
+| Step | Transaction | Block |
+| --- | --- | --- |
+| Deploy vault | `0xdd257eca76de4d6833f62b90f9b18e0f3de0b23bc511874b4eb45baf781a503` | 150189280 |
+| Mint 10000 USDCMock | `0x5e16f19735b25d587c0433a36c123f22aa2c377876b1c1299818a65bd3458e50` | 150189466 |
+| Shield approve | `0x0488a7c2` (see app Transactions) | 150189535 |
+| Shield wrap into cUSDC | `0xe4c5a414` (see app Transactions) | 150189545 |
+| Authorize vault operator (30 min) | `0xb36e91162ed542283eae243d5d5b3000d88c9ba8a19daf1d65dd6e65b3a0ad5a` | 150189596 |
+| Create grant #0, escrow sealed budget | `0xd79173b4e06f5b37987a35aa2bca411851fb8d81829d1ba08c031e9b2126d6bb` | 150190272 |
+| Revoke operator after escrow | `0x6ccd093e` (see app Transactions) | 150190285 |
+| Add milestone #0, sealed amount | `0xf58305862ee6f704be22b80c4d619af0fb0fe5c8d970d1e5dff39a4b31efee3c` | 150190424 |
+| Request solvency proof | `0xf9b56665` (see app Transactions) | 150190488 |
+| Finalize solvency proof (true) | `0x849747552660d9e022057024eeb9d1231f52e39f478d29aedbd0e07d8861f461` | 150190508 |
+| Reviewer approves, sealed payout | `0xa057d11053663de8297cd099e036e266d9bfbeaa0783a2813a80a8c4d39fe87d` | 150191136 |
+
+Result: grant #0 Active, milestone #0 Approved. Funder decrypted budget 10000 cUSDC; builder decrypted milestone amount and payout: 4000 cUSDC, paid 4000. Amounts were revealed only in the authorized local views, never onchain. External submission/posting remains prepared but not sent pending owner approval.
