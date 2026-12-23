@@ -211,3 +211,16 @@ docs/demo.svg                 demo screenshot artwork
 ## License
 
 MIT
+
+## Live demo and testnet deployment
+
+- Demo (GitHub Pages): https://lyantran.github.io/milestone-veil/frontend/
+- Network: BNB Smart Chain testnet (chain 97), Rabby Wallet, tBNB gas only, mock tokens, no real funds.
+- MilestoneVeil vault: [`0x43e0bcD7D8Ca0194BBA89964d0AEd3b44a07E55e`](https://testnet.bscscan.com/address/0x43e0bcD7D8Ca0194BBA89964d0AEd3b44a07E55e)
+- Deploy transaction: [`0xdd257eca76de4d6833f62b90f9b18e0f3de0b23bc511874b4eb45baf781a503`](https://testnet.bscscan.com/tx/0xdd257eca76de4d6833f62b90f9b18e0f3de0b23bc511874b4eb45baf781a503) (block 150189280, confirmed)
+- cUSDC mock (ERC-7984): `0xbD875FBC6048461f703691793049Da082CeF9e78`
+- USDCMock (underlying): `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`
+
+Demo flow: connect Rabby on BSC testnet (the app adds chain 97 via `wallet_addEthereumChain` before switching if needed), load or deploy the vault, mint USDCMock, shield into cUSDC, authorize the vault as operator for a short window, create a sealed grant, add sealed milestones, then reviewer approval pays the builder with amounts sealed end to end.
+
+Submission status: demo and deployment are live; external submission/posting is prepared but not sent pending owner approval.
