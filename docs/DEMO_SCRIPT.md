@@ -1,36 +1,43 @@
 # Three minute demo script
 
-## 0:00 Hook
+## 0:00 Real deployment
 
-Open on the public view. Say: this grant is fully accountable and fully
-private at the same time. Point at approved milestones, evidence hashes, and
-sealed amounts. Nothing on this screen reveals pay.
+Open the hosted app, connect Rabby on BSC testnet chain 97, and show the
+deployed MilestoneVeil address plus BscScan link. State clearly: testnet,
+mock cUSDC, no real funds.
 
-## 0:30 Reviewer blindness
+## 0:25 Fund the vault
 
-Switch to reviewer. Approve milestone three live. Emphasize that the reviewer
-never received decrypt rights, so quality was judged without a price anchor.
-Show the public timeline gaining one decision and zero amount data.
+Mint USDCMock, shield it into cUSDC, then create a grant with three distinct
+wallets: funder, builder and reviewer. Show the short operator window,
+encrypted budget input, escrow transaction and immediate operator revoke.
+Decrypt the budget as funder to prove the escrow landed.
 
-## 1:10 Builder decrypt
+## 1:00 Seal milestones
 
-Switch to builder and decrypt. Only builder amounts and payouts appear.
-Switch back to public and show the same screen sealed again. Same chain state,
-different ACL, different truth surface.
+Add milestones with evidence hashes. The builder decrypts their own amount.
+Switch to reviewer and show the same milestone sealed. The reviewer judges
+work, not price.
 
-## 1:45 Branchless gate
+## 1:35 Approve and payout
 
-Seal a new milestone larger than the remaining budget and approve it. The
-transaction succeeds and pays encrypted zero. Explain why a revert would leak
-the budget through a simple affordability oracle, and why Veil removes it.
+Approve as reviewer. Show the confidential payout transaction, then switch
+to builder and decrypt the payout. Public state shows progress and decision
+time, never the amount.
 
-## 2:20 Proofs and auditor
+## 2:05 Branchless solvency gate
 
-Show the solvency boolean and the utilization band. Switch to auditor and
-decrypt the budget only. Milestone amounts remain sealed even for the auditor.
+Approve a milestone above the remaining sealed budget. The transaction
+succeeds and pays encrypted zero instead of reverting, so the chain does
+not become an affordability oracle.
 
-## 2:45 Close
+## 2:30 Proofs and auditor
 
-Reject a milestone, appeal it once with fresh evidence, then close on the
-line: public progress, private pay. Mention BSC testnet, Zama FHE, ERC 7984
-settlement, and that deployment signing is the only manual step left.
+Request and finalize the public solvency boolean through KMS decryption.
+Show a coarse utilization band. Grant an auditor and decrypt only the
+budget; milestone amounts remain builder only.
+
+## 2:50 Close
+
+Show reject and one appeal if time permits. Close on: public progress,
+private pay, real escrow, one public solvency bit.
